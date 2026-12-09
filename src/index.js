@@ -1,0 +1,10 @@
+export { Sketch } from './sketch.js';
+export { merge } from './combine.js';
+export { directionEnergy } from './query.js';
+export { axes } from './axes.js';
+export { project } from './project.js';
+export { retainedEnergy } from './score.js';
+export { componentIntervals } from './components.js';
+export { encode, decode } from './serialize.js';
+export { fromShards } from './batch-shards.js';
+export { compareBudgets } from './budget-study.js';

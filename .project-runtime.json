@@ -1,0 +1,52 @@
+{
+  "language": "JavaScript",
+  "platform": "Node.js 20+",
+  "project_shape": "library",
+  "source_extensions": [
+    ".js"
+  ],
+  "testing": "deferred",
+  "build_command": "npm run build",
+  "workflow_checks": [
+    {
+      "workflow_id": "ingestion",
+      "command": "node examples/workflows.js ingestion"
+    },
+    {
+      "workflow_id": "merge",
+      "command": "node examples/workflows.js merge"
+    },
+    {
+      "workflow_id": "direction",
+      "command": "node examples/workflows.js direction"
+    },
+    {
+      "workflow_id": "axes",
+      "command": "node examples/workflows.js axes"
+    },
+    {
+      "workflow_id": "projection",
+      "command": "node examples/workflows.js projection"
+    },
+    {
+      "workflow_id": "energy",
+      "command": "node examples/workflows.js energy"
+    },
+    {
+      "workflow_id": "coordinates",
+      "command": "node examples/workflows.js coordinates"
+    },
+    {
+      "workflow_id": "roundtrip",
+      "command": "node examples/workflows.js roundtrip"
+    },
+    {
+      "workflow_id": "shards",
+      "command": "node examples/workflows.js shards"
+    },
+    {
+      "workflow_id": "budgets",
+      "command": "node examples/workflows.js budgets"
+    }
+  ]
+}

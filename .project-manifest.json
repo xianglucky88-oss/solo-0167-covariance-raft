@@ -1,0 +1,422 @@
+{
+  "name": "Covariance Raft",
+  "project_shape": "library",
+  "modules": [
+    {
+      "id": "embedding",
+      "responsibility": "检验嵌入维度和数值",
+      "paths": [
+        "src/embedding.js"
+      ]
+    },
+    {
+      "id": "dot",
+      "responsibility": "计算向量点积",
+      "paths": [
+        "src/dot.js"
+      ]
+    },
+    {
+      "id": "norm",
+      "responsibility": "提供向量范数",
+      "paths": [
+        "src/norm.js"
+      ]
+    },
+    {
+      "id": "basis",
+      "responsibility": "构造特征基的初始单位矩阵",
+      "paths": [
+        "src/basis.js"
+      ]
+    },
+    {
+      "id": "row-gram",
+      "responsibility": "构造草图行 Gram 矩阵",
+      "paths": [
+        "src/row-gram.js"
+      ]
+    },
+    {
+      "id": "pivot",
+      "responsibility": "选取尚未消去的枢轴",
+      "paths": [
+        "src/pivot.js"
+      ]
+    },
+    {
+      "id": "rotate",
+      "responsibility": "施加对称 Jacobi 旋转",
+      "paths": [
+        "src/rotate.js"
+      ]
+    },
+    {
+      "id": "jacobi",
+      "responsibility": "逐轮对角化小矩阵",
+      "paths": [
+        "src/jacobi.js"
+      ]
+    },
+    {
+      "id": "reconstruct",
+      "responsibility": "将行空间特征向量映射回坐标",
+      "paths": [
+        "src/reconstruct.js"
+      ]
+    },
+    {
+      "id": "spectrum",
+      "responsibility": "组装排序后的谱分量",
+      "paths": [
+        "src/spectrum.js"
+      ]
+    },
+    {
+      "id": "shrink",
+      "responsibility": "统一收缩平方奇异值",
+      "paths": [
+        "src/shrink.js"
+      ]
+    },
+    {
+      "id": "insert",
+      "responsibility": "按行预算压缩草图",
+      "paths": [
+        "src/insert.js"
+      ]
+    },
+    {
+      "id": "config",
+      "responsibility": "校验维度和行预算",
+      "paths": [
+        "src/config.js"
+      ]
+    },
+    {
+      "id": "source",
+      "responsibility": "校验分片身份",
+      "paths": [
+        "src/source.js"
+      ]
+    },
+    {
+      "id": "accum",
+      "responsibility": "将观测计数与输入能量入账",
+      "paths": [
+        "src/accum.js"
+      ]
+    },
+    {
+      "id": "sketch",
+      "responsibility": "管理可变草图状态",
+      "paths": [
+        "src/sketch.js"
+      ]
+    },
+    {
+      "id": "restore",
+      "responsibility": "检查快照并恢复状态",
+      "paths": [
+        "src/restore.js"
+      ]
+    },
+    {
+      "id": "lineage",
+      "responsibility": "检验分片覆盖是否相交",
+      "paths": [
+        "src/lineage.js"
+      ]
+    },
+    {
+      "id": "combine",
+      "responsibility": "合并兼容草图及误差",
+      "paths": [
+        "src/combine.js"
+      ]
+    },
+    {
+      "id": "bilinear",
+      "responsibility": "估计草图的双线性形式",
+      "paths": [
+        "src/bilinear.js"
+      ]
+    },
+    {
+      "id": "bound",
+      "responsibility": "把压缩损失换算成方向界",
+      "paths": [
+        "src/bound.js"
+      ]
+    },
+    {
+      "id": "query",
+      "responsibility": "估计方向能量区间",
+      "paths": [
+        "src/query.js"
+      ]
+    },
+    {
+      "id": "axes",
+      "responsibility": "读出近似主轴",
+      "paths": [
+        "src/axes.js"
+      ]
+    },
+    {
+      "id": "project",
+      "responsibility": "计算坐标和重建残差",
+      "paths": [
+        "src/project.js"
+      ]
+    },
+    {
+      "id": "score",
+      "responsibility": "统计保留能量",
+      "paths": [
+        "src/score.js"
+      ]
+    },
+    {
+      "id": "components",
+      "responsibility": "逐坐标查询能量区间",
+      "paths": [
+        "src/components.js"
+      ]
+    },
+    {
+      "id": "serialize",
+      "responsibility": "编码和解码版本化快照",
+      "paths": [
+        "src/serialize.js"
+      ]
+    },
+    {
+      "id": "batch-shards",
+      "responsibility": "分片摄入后逐步合并",
+      "paths": [
+        "src/batch-shards.js"
+      ]
+    },
+    {
+      "id": "budget-study",
+      "responsibility": "比较多档行预算",
+      "paths": [
+        "src/budget-study.js"
+      ]
+    },
+    {
+      "id": "index",
+      "responsibility": "暴露对外入口",
+      "paths": [
+        "src/index.js"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "ingestion",
+      "name": "预算内吸收",
+      "entry": "node examples/workflows.js ingestion",
+      "api": "Sketch.pushBatch",
+      "module_ids": [
+        "sketch",
+        "accum",
+        "insert",
+        "shrink"
+      ],
+      "steps": [
+        "通过 Sketch.pushBatch 执行预算内吸收",
+        "核对结果：收录完整批并维护有界草图"
+      ],
+      "success": "收录完整批并维护有界草图",
+      "failure": "无效行使整批失败",
+      "verification": "运行示例核对收录完整批并维护有界草图；无效行使整批失败。"
+    },
+    {
+      "id": "merge",
+      "name": "无交叠分片合并",
+      "entry": "node examples/workflows.js merge",
+      "api": "merge",
+      "module_ids": [
+        "combine",
+        "lineage",
+        "restore",
+        "insert"
+      ],
+      "steps": [
+        "通过 merge 执行无交叠分片合并",
+        "核对结果：合并各分片方向信息"
+      ],
+      "success": "合并各分片方向信息",
+      "failure": "重复分片拒绝",
+      "verification": "运行示例核对合并各分片方向信息；重复分片拒绝。"
+    },
+    {
+      "id": "direction",
+      "name": "查询方向能量",
+      "entry": "node examples/workflows.js direction",
+      "api": "directionEnergy",
+      "module_ids": [
+        "query",
+        "bilinear",
+        "bound",
+        "embedding"
+      ],
+      "steps": [
+        "通过 directionEnergy 执行查询方向能量",
+        "核对结果：给出指定方向能量近似区间"
+      ],
+      "success": "给出指定方向能量近似区间",
+      "failure": "查询溢出时拒绝",
+      "verification": "运行示例核对给出指定方向能量近似区间；查询溢出时拒绝。"
+    },
+    {
+      "id": "axes",
+      "name": "主轴提取",
+      "entry": "node examples/workflows.js axes",
+      "api": "axes",
+      "module_ids": [
+        "axes",
+        "spectrum",
+        "jacobi",
+        "reconstruct"
+      ],
+      "steps": [
+        "通过 axes 执行主轴提取",
+        "核对结果：按草图谱返回主方向"
+      ],
+      "success": "按草图谱返回主方向",
+      "failure": "秩超出预算拒绝",
+      "verification": "运行示例核对按草图谱返回主方向；秩超出预算拒绝。"
+    },
+    {
+      "id": "projection",
+      "name": "投影重建",
+      "entry": "node examples/workflows.js projection",
+      "api": "project",
+      "module_ids": [
+        "project",
+        "axes",
+        "dot",
+        "spectrum"
+      ],
+      "steps": [
+        "通过 project 执行投影重建",
+        "核对结果：输出坐标、重建和残差"
+      ],
+      "success": "输出坐标、重建和残差",
+      "failure": "目标秩无效时报错",
+      "verification": "运行示例核对输出坐标、重建和残差；目标秩无效时报错。"
+    },
+    {
+      "id": "energy",
+      "name": "能量保留率",
+      "entry": "node examples/workflows.js energy",
+      "api": "retainedEnergy",
+      "module_ids": [
+        "score",
+        "norm",
+        "dot",
+        "insert"
+      ],
+      "steps": [
+        "通过 retainedEnergy 执行能量保留率",
+        "核对结果：报告原始能量保留情况"
+      ],
+      "success": "报告原始能量保留情况",
+      "failure": "空草图比值按约定处理",
+      "verification": "运行示例核对报告原始能量保留情况；空草图比值按约定处理。"
+    },
+    {
+      "id": "coordinates",
+      "name": "逐坐标区间",
+      "entry": "node examples/workflows.js coordinates",
+      "api": "componentIntervals",
+      "module_ids": [
+        "components",
+        "query",
+        "bound",
+        "bilinear"
+      ],
+      "steps": [
+        "通过 componentIntervals 执行逐坐标区间",
+        "核对结果：输出全部单坐标能量范围"
+      ],
+      "success": "输出全部单坐标能量范围",
+      "failure": "维数不兼容不合并",
+      "verification": "运行示例核对输出全部单坐标能量范围；维数不兼容不合并。"
+    },
+    {
+      "id": "roundtrip",
+      "name": "检查点编解码",
+      "entry": "node examples/workflows.js roundtrip",
+      "api": "encode/decode",
+      "module_ids": [
+        "serialize",
+        "restore",
+        "config",
+        "lineage"
+      ],
+      "steps": [
+        "通过 encode/decode 执行检查点编解码",
+        "核对结果：恢复版本、能量及方向界"
+      ],
+      "success": "恢复版本、能量及方向界",
+      "failure": "未知版本拒绝",
+      "verification": "运行示例核对恢复版本、能量及方向界；未知版本拒绝。"
+    },
+    {
+      "id": "shards",
+      "name": "多分片计算",
+      "entry": "node examples/workflows.js shards",
+      "api": "fromShards",
+      "module_ids": [
+        "batch-shards",
+        "sketch",
+        "combine",
+        "lineage"
+      ],
+      "steps": [
+        "通过 fromShards 执行多分片计算",
+        "核对结果：局部草图合并后可查询全局方向"
+      ],
+      "success": "局部草图合并后可查询全局方向",
+      "failure": "无分片拒绝",
+      "verification": "运行示例核对局部草图合并后可查询全局方向；无分片拒绝。"
+    },
+    {
+      "id": "budgets",
+      "name": "预算对照",
+      "entry": "node examples/workflows.js budgets",
+      "api": "compareBudgets",
+      "module_ids": [
+        "budget-study",
+        "sketch",
+        "score",
+        "query"
+      ],
+      "steps": [
+        "通过 compareBudgets 执行预算对照",
+        "核对结果：比较各预算的方向区间与压缩次数"
+      ],
+      "success": "比较各预算的方向区间与压缩次数",
+      "failure": "非法预算拒绝",
+      "verification": "运行示例核对比较各预算的方向区间与压缩次数；非法预算拒绝。"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "行 Gram 阵",
+      "Jacobi 旋转",
+      "谱向量重建",
+      "平方奇异值收缩",
+      "累计方向损失界",
+      "分片身份去重",
+      "异序分片归并",
+      "版本快照",
+      "子空间投影",
+      "行预算比较"
+    ]
+  }
+}
