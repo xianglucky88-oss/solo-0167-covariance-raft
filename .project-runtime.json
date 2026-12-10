@@ -47,6 +47,14 @@
     {
       "workflow_id": "budgets",
       "command": "node examples/workflows.js budgets"
+    },
+    {
+      "workflow_id": "archives",
+      "command": "node examples/workflows.js archives"
+    },
+    {
+      "workflow_id": "handoff",
+      "command": "node examples/workflows.js handoff"
     }
   ]
 }

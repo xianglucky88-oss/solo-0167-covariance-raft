@@ -8,3 +8,8 @@ export { componentIntervals } from './components.js';
 export { encode, decode } from './serialize.js';
 export { fromShards } from './batch-shards.js';
 export { compareBudgets } from './budget-study.js';
+export { queryArchive, queryArchiveAtStation } from './query-archive.js';
+export { handoffPlan, verifyHandoff, replayHandoff } from './handoff.js';
+export { checkpointOf, receiptOf, normalizeReceipt, analyseArchive } from './receipt.js';
+export { normalizeRegistration, plainRegistration } from './registry.js';
+export { evaluateArchive } from './archive-eval.js';

@@ -79,6 +79,86 @@ const runs = {
     for (const x of values) inBounds(x.interval);
     return values;
   },
+  archives() {
+    const registration = {
+      id: 'archive',
+      sources: [{ id: 'north', version: 1 }, { id: 'central', version: 2 }, { id: 'south', version: 3 }],
+      directions: [
+        { id: 'first', direction: [1, 0, 0, 0] },
+        { id: 'second', direction: [0, 1, 0, 0] },
+      ],
+    };
+    const rowsOf = { north: [data[0]], central: [data[3]], south: [data[4]] };
+    const snap = (checkpointId, sources) => {
+      const sketch = new c.Sketch(4, 3, checkpointId);
+      sketch.pushBatch(sources.flatMap(id => rowsOf[id]));
+      return sketch.snapshot();
+    };
+    const west = c.checkpointOf({ checkpointId: 'west', registration: 'archive',
+      covers: [{ id: 'north', version: 1 }, { id: 'central', version: 2 }],
+      snapshot: snap('west', ['north', 'central']) });
+    const east = c.checkpointOf({ checkpointId: 'east', registration: 'archive',
+      covers: [{ id: 'central', version: 2 }, { id: 'south', version: 3 }],
+      snapshot: snap('east', ['central', 'south']) });
+    const whole = c.checkpointOf({ checkpointId: 'whole', registration: 'archive',
+      covers: [{ id: 'north', version: 1 }, { id: 'central', version: 2 }, { id: 'south', version: 3 }],
+      snapshot: snap('whole', ['north', 'central', 'south']) });
+    const result = c.queryArchive(registration, [west, east, whole]);
+    assert.equal(result.status, 'complete');
+    assert.deepEqual(result.coverage.missing, []);
+    // A station holding the same valid archives reaches the same answer.
+    const station = c.queryArchiveAtStation(registration, [west, east, whole]);
+    assert.deepEqual(station, result);
+    // Foreign receipts are excluded and reported, never merged in.
+    const foreign = c.checkpointOf({ checkpointId: 'foreign', registration: 'other',
+      covers: [{ id: 'north', version: 1 }], snapshot: snap('foreign', ['north']) });
+    const filtered = c.queryArchive(registration, [west, east, whole, foreign]);
+    assert.deepEqual(filtered.evidence.excluded.map(e => [e.checkpointId, e.reason]),
+      [['foreign', 'foreign-registration']]);
+    const plan = c.handoffPlan(registration, [west, east, whole]);
+    const offline = c.replayHandoff(plan);
+    assert.equal(offline.status, 'complete');
+    const check = c.verifyHandoff(plan, []);
+    assert.equal(check.reproducible, true);
+    return {
+      status: result.status,
+      directions: result.directions.map(d => ({ id: d.id, lower: d.lower, upper: d.upper })),
+      excluded: filtered.evidence.excluded,
+      handoff: { count: plan.count, minimal: plan.minimal, reproduced: offline.status },
+    };
+  },
+  handoff() {
+    const registration = {
+      id: 'handoff-batch',
+      sources: [{ id: 'alpha', version: 1 }, { id: 'beta', version: 2 }, { id: 'gamma', version: 3 }],
+      directions: [{ id: 'axis', direction }],
+    };
+    const sourceRows = { alpha: data.slice(0, 2), beta: data.slice(2, 4), gamma: data.slice(4) };
+    const snap = (checkpointId, sources) => {
+      const sketch = new c.Sketch(4, 3, checkpointId);
+      sketch.pushBatch(sources.flatMap(id => sourceRows[id]));
+      return sketch.snapshot();
+    };
+    const first = c.checkpointOf({ checkpointId: 'first', registration: 'handoff-batch',
+      covers: [{ id: 'alpha', version: 1 }, { id: 'beta', version: 2 }],
+      snapshot: snap('first', ['alpha', 'beta']) });
+    const second = c.checkpointOf({ checkpointId: 'second', registration: 'handoff-batch',
+      covers: [{ id: 'beta', version: 2 }, { id: 'gamma', version: 3 }],
+      snapshot: snap('second', ['beta', 'gamma']) });
+    const plan = c.handoffPlan(registration, [first, second]);
+    assert.equal(plan.count, 2);
+    assert.deepEqual(c.replayHandoff(plan).directions.map(d => [d.lower, d.upper]),
+      plan.conclusions.directions.map(d => [d.lower, d.upper]));
+    // A later withdrawal invalidates the handed-over conclusion.
+    const retraction = c.checkpointOf({ checkpointId: 'second', registration: 'handoff-batch',
+      covers: [], retracted: true });
+    const stale = c.verifyHandoff(plan, [retraction]);
+    assert.equal(stale.withdrawn.includes('second'), true);
+    assert.equal(stale.matchesHandedOver, false);
+    assert.throws(() => c.verifyHandoff({ archiveVersion: 2, registration: {}, checkpoints: [] }, []), RangeError);
+    return { count: plan.count, minimal: plan.minimal, withdrawn: stale.withdrawn,
+      reproducible: stale.reproducible, handedOver: stale.matchesHandedOver };
+  },
 };
 const id = process.argv[2];
 if (id && !Object.hasOwn(runs, id)) throw new RangeError('unknown workflow');

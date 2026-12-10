@@ -206,6 +206,48 @@
       ]
     },
     {
+      "id": "registry",
+      "responsibility": "校验归档登记与来源版本",
+      "paths": [
+        "src/registry.js"
+      ]
+    },
+    {
+      "id": "receipt",
+      "responsibility": "校验归档回执并物化方向区间",
+      "paths": [
+        "src/receipt.js"
+      ]
+    },
+    {
+      "id": "lp",
+      "responsibility": "求解来源能量线性约束",
+      "paths": [
+        "src/lp.js"
+      ]
+    },
+    {
+      "id": "archive-eval",
+      "responsibility": "按方向评估交叠归档并比较结论",
+      "paths": [
+        "src/archive-eval.js"
+      ]
+    },
+    {
+      "id": "query-archive",
+      "responsibility": "集中与分站交叠归档查询",
+      "paths": [
+        "src/query-archive.js"
+      ]
+    },
+    {
+      "id": "handoff",
+      "responsibility": "生成清理交接方案并复核后续回执",
+      "paths": [
+        "src/handoff.js"
+      ]
+    },
+    {
       "id": "index",
       "responsibility": "暴露对外入口",
       "paths": [
@@ -403,6 +445,49 @@
       "success": "比较各预算的方向区间与压缩次数",
       "failure": "非法预算拒绝",
       "verification": "运行示例核对比较各预算的方向区间与压缩次数；非法预算拒绝。"
+    },
+    {
+      "id": "archives",
+      "name": "交叠归档查询",
+      "entry": "node examples/workflows.js archives",
+      "api": "queryArchive",
+      "module_ids": [
+        "query-archive",
+        "receipt",
+        "registry",
+        "archive-eval",
+        "lp",
+        "query"
+      ],
+      "steps": [
+        "登记来源版本与方向，提交带覆盖范围的归档回执",
+        "按每个登记方向分别用同一组来源能量解释各份归档区间",
+        "核对结果：按方向给出整批最紧范围，区分覆盖不足与证据冲突"
+      ],
+      "success": "按方向给出整批最紧范围，区分覆盖不足与证据冲突",
+      "failure": "冲突时报告见证检查点，异注册或越界覆盖的回执被排除并报告",
+      "verification": "运行示例核对按方向给出整批最紧范围，区分覆盖不足与证据冲突；冲突时报告见证检查点。"
+    },
+    {
+      "id": "handoff",
+      "name": "清理前交接",
+      "entry": "node examples/workflows.js handoff",
+      "api": "handoffPlan",
+      "module_ids": [
+        "handoff",
+        "receipt",
+        "registry",
+        "archive-eval",
+        "lp"
+      ],
+      "steps": [
+        "生成能在其他站点离线后复现全部登记方向最紧范围的最小检查点集",
+        "离线重放该检查点集并复核后续补登或撤回回执",
+        "核对结果：最少保留份数、离线复现一致、原方案是否仍然成立"
+      ],
+      "success": "最少保留份数、离线复现一致、原方案是否仍然成立",
+      "failure": "无法复现时拒绝；未知版本方案拒绝",
+      "verification": "运行示例核对最少保留份数、离线复现一致、原方案是否仍然成立；未知版本方案拒绝。"
     }
   ],
   "complexity": {
@@ -416,7 +501,12 @@
       "异序分片归并",
       "版本快照",
       "子空间投影",
-      "行预算比较"
+      "行预算比较",
+      "来源版本去重",
+      "交叠覆盖线性约束",
+      "方向相容性判定",
+      "最小复现检查点集",
+      "交接后回执复核"
     ]
   }
 }

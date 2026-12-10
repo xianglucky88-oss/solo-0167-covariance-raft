@@ -50,6 +50,14 @@
 
 `compareBudgets` 的示例命令是 `node examples/workflows.js budgets`。比较各预算的方向区间与压缩次数。非法预算拒绝。
 
+### 交叠归档查询
+
+`queryArchive` 的示例命令是 `node examples/workflows.js archives`。登记来源版本与方向，提交带覆盖范围的归档回执。每份回执的区间按现有草图能量界解释为它所覆盖的全部来源版本的合计能量；同向的相容性指各份回执可由同一组来源能量同时解释。按方向分别给出最紧区间，并区分来源覆盖不足（`under-covered`，缺失版本的界不足以收紧）和证据冲突（`conflict`，任何来源能量组合都无法同时解释）。每个指定来源版本只计一次，重复回执不重复计入，异注册或越界覆盖的回执被排除并报告。`queryArchiveAtStation` 复用同一分析，分站复核与集中结论一致。
+
+### 清理前交接
+
+`handoffPlan` 的示例命令是 `node examples/workflows.js handoff`。返回能在其他站点离线后按同一口径独立复现全部登记方向最紧范围的最小检查点集，检查点自带有效归档载荷；`replayHandoff` 可离线重放并得到相同结论。小于阈值时穷举求出最少份数并标记 `minimal`；`verifyHandoff` 接收原方案与后续补登或撤回回执，报告保留的检查点是否仍能复现当前结论，并区分撤回、更新、新增与方向差异。
+
 ## 源码职责
 
 - `src/embedding.js` 检验嵌入维度和数值。
@@ -81,4 +89,10 @@
 - `src/serialize.js` 编码和解码版本化快照。
 - `src/batch-shards.js` 分片摄入后逐步合并。
 - `src/budget-study.js` 比较多档行预算。
+- `src/registry.js` 校验归档登记与来源版本。
+- `src/receipt.js` 校验归档回执并物化方向区间。
+- `src/lp.js` 求解来源能量线性约束。
+- `src/archive-eval.js` 按方向评估交叠归档并比较结论。
+- `src/query-archive.js` 集中与分站交叠归档查询。
+- `src/handoff.js` 生成清理交接方案并复核后续回执。
 - `src/index.js` 暴露对外入口。
