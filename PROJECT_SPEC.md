@@ -50,6 +50,18 @@
 
 `compareBudgets` 的示例命令是 `node examples/workflows.js budgets`。比较各预算的方向区间与压缩次数。非法预算拒绝。
 
+### 残缺向量分站重建
+
+`stationRebuild` 的示例命令是 `node examples/workflows.js station-rebuild`（别名 `rebuild`、`station-rebuild`）。在封存草图的有序主方向前缀上重建残缺向量：
+
+- `directionsFromSnapshot(snapshot, rank?)` 经既有 `axes` 取按草图谱降序排列的单位主方向，次序不得重排；可用条数至多 `budget-1`。
+- `reconstructIncomplete({ directions, readings|model, measured, maxNorm, maxSquaredError })` 中 `maxNorm` 是重建向量欧氏范数上限（非平方），`maxSquaredError` 是实测坐标总平方误差上限。对 `k=0..K` 依次判定前缀子空间 `U_k` 是否存在满足两项限制的组合，返回 `minDirections`（最少主方向数；含 `0`）、`rankChecks` 与 `unmeasuredRanges`（每个未测坐标 `[lower, upper]` 最紧支撑范围）。全部维数不可行时 `feasible:false`、`minDirections:null`。
+- 区间由凸二次约束交集上的线性支撑求得：误差集合内最小范数点决定秩可行性；端点枚举单约束激活候选与双约束交点（特征模态 + `t,β` 求根 + Newton 精制），零误差退化情形退化为最小二乘单点。
+- `ReadingLedger(width,{disputed,readings})` 是读数当前生效版本的权威：每个坐标登记唯一负责站；`disputed` 为固定的预登记争议坐标清单；`submitReceipt` 只接受争议坐标的其他站复测且先置 `pending`；`confirmReceipt(id,{by})` 仅当 `by===owner` 时以复测值替换旧读数并递增版本，非负责站确认、重复确认、给非争议坐标提交均抛 `RangeError`；`effectiveReading/effectiveReadings/readingHistory/audit/snapshot/fromSnapshot` 供复核查明当前读数与来源链。
+- `createStationHandover({station,directions,entries,disputed})` 生成单站交接包：非争议坐标只含 `G=Σa_i a_iᵀ`、`h=Σa_i y_i`、`q=Σy²` 与计数（`O(K²)` 个数值），争议坐标带当前读数快照；包带主方向数与次序指纹。`handoverSize` 度量体积；`assembleHandoverModel` 汇总各包并以台账中争议坐标的当前生效值补齐争议贡献，指纹不一致、重复站、形状不符均拒绝。
+- `StationRebuildSession` 串起台账、交接包与报告：`report({distributed})` 在分站装配路径与集中同版有效读数路径间切换，二者数值一致；`receiveReceipt` 只登记，`confirmReceipt` 返回 `classifyRebuildOutcome` 三态 `usable`（原维数仍可用）、`expand`（需要更多主方向，附 `requiredDirections`）、`infeasible`（用尽 K 仍无可行重建）。
+- 复杂度约定：可用主方向数 K 与争议清单 |D| 固定时，单站交接包数值个数为 `O(K²+|D|)`，不随该站实测坐标数增长；交接后非争议逐条读数不在包内、无法再取回。
+
 ## 源码职责
 
 - `src/embedding.js` 检验嵌入维度和数值。
@@ -81,4 +93,8 @@
 - `src/serialize.js` 编码和解码版本化快照。
 - `src/batch-shards.js` 分片摄入后逐步合并。
 - `src/budget-study.js` 比较多档行预算。
+- `src/incomplete.js` 封存主方向次序、两项限制下的最少维数搜索与未测坐标最紧区间。
+- `src/readings.js` 读数台账、争议清单、复测回执与负责站确认裁决、来源链与快照。
+- `src/handover.js` 单站充分统计量交接包、体积度量与多站装配。
+- `src/station-rebuild.js` 分站重建会话与回执后三态结论。
 - `src/index.js` 暴露对外入口。

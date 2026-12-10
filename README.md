@@ -12,6 +12,10 @@
 npm run build
 npm run example
 node examples/workflows.js ingestion
+node examples/workflows.js station-rebuild
+npm test
 ```
+
+`station-rebuild` 演示残缺向量的分站重建：沿用封存草图的主方向次序，报告满足范数上限与实测总平方误差上限的最少主方向数、该维数下每个未测坐标的最紧范围，以及争议坐标复测经负责站确认后的 `usable/expand/infeasible` 三态；分站交接包体积为 `O(K²+|D|)`，与集中使用同一版有效读数结果一致。`npm test` 运行 `test/rebuild.test.js`（20 项契约与随机性质校验）。
 
 `src/index.js` 为公共 ES module 入口，`examples/workflows.js` 包含完整调用示例，`.project-runtime.json` 列出可独立运行的工作流。输入约束及模块职责见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。

@@ -47,6 +47,10 @@
     {
       "workflow_id": "budgets",
       "command": "node examples/workflows.js budgets"
+    },
+    {
+      "workflow_id": "station-rebuild",
+      "command": "node examples/workflows.js station-rebuild"
     }
   ]
 }

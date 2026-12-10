@@ -211,6 +211,34 @@
       "paths": [
         "src/index.js"
       ]
+    },
+    {
+      "id": "incomplete",
+      "responsibility": "残缺向量在封存草图前缀主方向上的最小维数搜索与两项限制下未测坐标最紧区间",
+      "paths": [
+        "src/incomplete.js"
+      ]
+    },
+    {
+      "id": "readings",
+      "responsibility": "实测读数台账、争议坐标预登记、复测回执与负责站确认的生效裁决及来源链",
+      "paths": [
+        "src/readings.js"
+      ]
+    },
+    {
+      "id": "handover",
+      "responsibility": "单站充分统计量交接包构造、体积度量与多站装配为集中等价模型",
+      "paths": [
+        "src/handover.js"
+      ]
+    },
+    {
+      "id": "station-rebuild",
+      "responsibility": "分站重建会话、回执后原维数可用/需更多方向/无可行重建三态结论",
+      "paths": [
+        "src/station-rebuild.js"
+      ]
     }
   ],
   "workflows": [
@@ -403,6 +431,30 @@
       "success": "比较各预算的方向区间与压缩次数",
       "failure": "非法预算拒绝",
       "verification": "运行示例核对比较各预算的方向区间与压缩次数；非法预算拒绝。"
+    },
+    {
+      "id": "station-rebuild",
+      "name": "残缺向量分站重建",
+      "entry": "node examples/workflows.js station-rebuild",
+      "api": "StationRebuildSession / reconstructIncomplete / createStationHandover / ReadingLedger",
+      "module_ids": [
+        "station-rebuild",
+        "incomplete",
+        "readings",
+        "handover",
+        "axes",
+        "jacobi"
+      ],
+      "steps": [
+        "从封存草图按既有谱序取出主方向前缀",
+        "按范数上限与实测总平方误差上限搜索最少主方向数",
+        "给出该维数下每个未测坐标的最紧区间",
+        "构造单站交接包并装配，核对与集中同版有效读数一致",
+        "登记争议坐标复测回执，经负责站确认后给出 usable/expand/infeasible 三态"
+      ],
+      "success": "报告最少主方向数与未测坐标最紧范围；交接量不随实测坐标数增长；回执三态正确且分站与集中一致",
+      "failure": "非负责站确认、非争议坐标回执、指纹不一致或重复交接拒绝",
+      "verification": "运行 node examples/workflows.js station-rebuild 核对全部断言；node --test 运行 test/rebuild.test.js。"
     }
   ],
   "complexity": {
@@ -416,7 +468,12 @@
       "异序分片归并",
       "版本快照",
       "子空间投影",
-      "行预算比较"
+      "行预算比较",
+      "前缀主方向可行性搜索",
+      "双二次约束支撑区间（KKT 枚举与交点求根）",
+      "实测充分统计量分站聚合",
+      "争议读数回执与负责站确认裁决",
+      "交接量 O(K²+|D|) 与集中等价"
     ]
   }
 }
